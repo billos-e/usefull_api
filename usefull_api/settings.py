@@ -47,10 +47,12 @@ INSTALLED_APPS = [
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework.authentication.BasicAuthentication',
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    )
     
 }
 
@@ -132,7 +134,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-SIMPLE_JWT = {
-    # 'ACCESS_TOKEN_LIFETIME' : datetime.timedelta(seconds=30) ,
-    # 'REFRESH_TOKEN_LIFETIME' : datetime.timedelta(minutes=1) ,
-}
+# SIMPLE_JWT = {
+#     'ACCESS_TOKEN_LIFETIME' : datetime.timedelta(seconds=30) ,
+#     'REFRESH_TOKEN_LIFETIME' : datetime.timedelta(minutes=1) ,
+# }
