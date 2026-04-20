@@ -1,5 +1,4 @@
 from rest_framework import serializers
-from rest_framework.validators import UniqueValidator
 
 from django.contrib.auth.models import User
 
@@ -7,7 +6,8 @@ class UserRegistrationSerialiser(serializers.ModelSerializer):
     """Serializer for user registration"""
 
     name = serializers.CharField()
-    password_confirm = serializers.CharField()
+    password = serializers.CharField(style={'input_type': 'password'})
+    password_confirm = serializers.CharField(style={'input_type': 'password'})
 
     class Meta:
         model = User
@@ -52,11 +52,11 @@ class UserRegistrationSerialiser(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     """Serializer for user data (read-only)"""
 
-    name = serializers.CharField()
+    name = serializers.SerializerMethodField()
     
     class Meta:
         model = User
-        fields = ['id', 'name', 'email', 'created_at']
+        fields = ['id', 'name', 'email', 'date_joined']
         read_only_fields = fields
 
     def get_name(self, obj):
