@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'api',
+    'modules_manager',
 
     'rest_framework',
     'rest_framework_simplejwt',
