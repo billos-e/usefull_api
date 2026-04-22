@@ -41,6 +41,7 @@ INSTALLED_APPS = [
 
     'api',
     'modules_manager',
+    'url_short',
 
     'rest_framework',
     'rest_framework_simplejwt',

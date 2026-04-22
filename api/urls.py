@@ -22,6 +22,8 @@ urlpatterns = [
     path('token/verify', TokenVerifyView.as_view(), name='token_verify'),
 
     # module
-    path('modules/', include('modules_manager.urls'))
+    path('modules/', include('modules_manager.urls')),
 
+    # url shortener
+    path('', include('url_short.urls')),
 ]
