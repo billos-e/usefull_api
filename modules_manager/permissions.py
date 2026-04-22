@@ -5,6 +5,9 @@ class CheckModuleActive(permissions.BasePermission):
     message = "Module is not active for this user"
 
     def has_permission(self, request, view):
+        """
+        Check if the module is active for the user
+        """
         
         user = request.user
 
@@ -13,7 +16,8 @@ class CheckModuleActive(permissions.BasePermission):
 
             return False
         
-        return user.user_modules.filter(module__id=view.module_id).active
+        qs = user.user_modules.filter(module__id=view.module_id)
+        return qs.exists() and qs.active
     
 
 
