@@ -17,7 +17,7 @@ class CheckModuleActive(permissions.BasePermission):
             return False
         
         qs = user.user_modules.filter(module__id=view.module_id)
-        return qs.exists() and qs.active
+        return qs.exists() and qs.first().active
     
 
 
