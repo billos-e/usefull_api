@@ -20,7 +20,6 @@ class Migration(migrations.Migration):
                 ('type', models.CharField(choices=[('TR', 'Transfert'), ('TU', 'TopUp')], default='TR', max_length=3)),
                 ('status', models.CharField(max_length=7)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('random', models.CharField()),
                 ('receiver', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='received_transaction', to=settings.AUTH_USER_MODEL)),
                 ('sender', models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, related_name='sended_transaction', to=settings.AUTH_USER_MODEL)),
             ],
