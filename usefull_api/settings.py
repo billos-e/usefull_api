@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'modules_manager',
     'url_short',
     'wallet',
+    'marketplace',
 
     'rest_framework',
     'rest_framework_simplejwt',

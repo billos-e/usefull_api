@@ -29,4 +29,7 @@ urlpatterns = [
 
     # wallet
     path('wallet/', include('wallet.urls')),
+
+    # marketplace
+    path('', include('marketplace.urls')),
 ]
