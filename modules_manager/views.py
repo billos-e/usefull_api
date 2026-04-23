@@ -32,8 +32,6 @@ class ToogleModuleActivationView(APIView):
         user = request.user
         module = get_object_or_404(Module, pk=module_id)
 
-        print(user)
-
         _ = UserModule.objects.update_or_create(
             user=user,
             module=module,
