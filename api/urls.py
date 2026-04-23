@@ -26,4 +26,7 @@ urlpatterns = [
 
     # url shortener
     path('', include('url_short.urls')),
+
+    # wallet
+    path('wallet/', include('wallet.urls')),
 ]

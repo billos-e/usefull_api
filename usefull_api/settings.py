@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'api',
     'modules_manager',
     'url_short',
+    'wallet',
 
     'rest_framework',
     'rest_framework_simplejwt',
