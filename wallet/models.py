@@ -26,8 +26,8 @@ class Transaction(models.Model):
     ]
 
     amount = models.FloatField()
-    sender = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name="sended_transaction", null=True)
-    receiver = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name="received_transaction")
+    sender = models.ForeignKey('api.User', on_delete=models.CASCADE, related_name="sended_transaction", null=True)
+    receiver = models.ForeignKey('api.User', on_delete=models.CASCADE, related_name="received_transaction")
     # direction = models.CharField(max_length=3, choices=TRANSACTION_DIRECTION, default="IN")
     type = models.CharField(max_length=3, choices=TRANSACTION_TYPE, default=TRANSFERT)
     status = models.CharField(max_length=7)

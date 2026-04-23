@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from wallet.models import Transaction
-from django.contrib.auth.models import User
+from api.models import User
 
 # class HandleTransactionSerializer(serializers.)
 
