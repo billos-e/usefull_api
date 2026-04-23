@@ -1,9 +1,7 @@
 from rest_framework import views, permissions, generics
-from django.db.models import Q
 
 from modules_manager.permissions import CheckModuleActive
 from .serializers import (
-    # HandleTransactionSerializer,
     HistorySerializer,
     TopupSerializer,
     TransfertSerializer,
@@ -18,17 +16,13 @@ class BaseModuleView(views.APIView):
 
 class GetBalanceView(BaseModuleView):
 
-    # serializer_class = HandleTransactionSerializer
-
     def get(self, request, *args, **kwargs):
 
         current_user = request.user
-        # user_transactions = Transaction.objects.filter(receiver_id=current_user.id)
-        # serializer = self.serializer_class(data=user_transactions)
 
-        # serializer.get_balance(current_user)
         return views.Response({
-            'balance' : Transaction.objects.filter(Q(sender=current_user.id))
+            'user_id' : current_user.id,
+            'balance' : current_user.get_balance()
         })
 
 class GetTransactionHistory(BaseModuleView, generics.ListAPIView):

@@ -3,19 +3,11 @@ from rest_framework import serializers
 from wallet.models import Transaction
 from api.models import User
 
-# class HandleTransactionSerializer(serializers.)
-
-class BaseMeta:
-
-    model = Transaction
-    # fields = ['id', 'sender', 'receiver', 'amount', 'status', 'created_at']
-    # read_only_fields = fields
-
 class HistorySerializer(serializers.ModelSerializer):
 
-    class Meta(BaseMeta):
+    class Meta:
 
-        # model = Transaction
+        model = Transaction
         fields = ['id', 'sender', 'receiver', 'amount', 'status', 'created_at']
         read_only_fields = ['id', 'sender', 'receiver', 'amount', 'status', 'created_at'] 
 
@@ -44,10 +36,9 @@ class TransactionSerialiser(serializers.ModelSerializer):
 
         return super().create(data)
 
-    # class Meta:
+    class Meta:
 
-    #     model = Transaction
-    #     fields = ['id', 'sender', 'receiver', 'amount', 'status', 'created_at']
+        model = Transaction
 
 class TransfertSerializer(TransactionSerialiser):
 
@@ -56,7 +47,7 @@ class TransfertSerializer(TransactionSerialiser):
         validated_data = super().validate(validated_data)
         current_user = self.context['request'].user
 
-        if False: # check balance
+        if validated_data['amount'] > current_user.get_balance():
             raise serializers.ValidationError({'amount': 'Amount greater than balance'})
         
         receiver = validated_data['receiver']
@@ -64,22 +55,27 @@ class TransfertSerializer(TransactionSerialiser):
         if receiver == current_user:
             raise serializers.ValidationError({'receiver': 'Cannot make transfer to ownself'})
         
-        if not User.objects.filter(pk=receiver).exists():
+        if not User.objects.filter(pk=receiver.id).exists():
             raise serializers.ValidationError({'receiver': 'Receiver does not exists'})
 
         return validated_data
     
-    class Meta(BaseMeta):
+    class Meta(TransactionSerialiser.Meta):
 
+        fields = ['id', 'sender', 'receiver', 'amount', 'status', 'created_at']
         read_only_fields = ['id', 'sender', 'status', 'created_at']
 
 class TopupSerializer(TransactionSerialiser):
 
     user_id = serializers.SerializerMethodField()
     topup_amount = serializers.SerializerMethodField()
+    balance = serializers.SerializerMethodField()
 
     def get_topup_amount(self, obj):
         return obj.amount
+    
+    def get_balance(self, obj):
+        return self.context['request'].user.get_balance()
     
     def get_user_id(self, obj):
         return obj.receiver.id
@@ -91,16 +87,17 @@ class TopupSerializer(TransactionSerialiser):
 
         return super().validate(validated_data)
     
-    class Meta(BaseMeta):
+    class Meta(TransactionSerialiser.Meta):
 
         fields = [
             'user_id', 
-            # 'balance',
+            'balance',
             'topup_amount',
             'amount',
             'created_at'
         ]
-        read_only_fields = ['user_id',  'topup_amount', 'created_at']
+        read_only_fields = ['user_id', 'balance', 'topup_amount', 'created_at']
+        write_only_fields = ['amount']
 
 
 
