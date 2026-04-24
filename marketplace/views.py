@@ -1,0 +1,38 @@
+from rest_framework import views, generics, permissions
+
+from modules_manager.permissions import CheckModuleActive
+from .models import Product, Order
+from .serializers import (
+    CreateOrderSerializer,
+    CreateProductSerializer,
+    ProductSerializer,
+    RestockProductSerializer
+)
+
+class BaseModuleView(views.APIView):
+    
+    module_id = 3
+    permission_classes = [permissions.IsAuthenticated, CheckModuleActive]
+
+class ListCreateProductView(BaseModuleView, generics.ListCreateAPIView):
+
+    queryset = Product.objects.all()
+
+    def get_serializer_class(self):
+
+        if self.request.method == 'GET':
+            return ProductSerializer
+        else :
+            return CreateProductSerializer
+
+class RestockProduct(BaseModuleView):
+
+    queryset = Product.objects.all()
+    serializer_class = RestockProductSerializer
+
+class CreateOrderView(BaseModuleView, generics.CreateAPIView):
+
+    queryset = Order.objects.all()
+    serializer_class = CreateOrderSerializer
+
+
