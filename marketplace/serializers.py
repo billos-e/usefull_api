@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 
 from .models import Product, Order
@@ -54,20 +55,54 @@ class RestockProductSerializer(serializers.Serializer):
 
 class CreateOrderSerializer(serializers.ModelSerializer):
 
-    buyer = serializers.HiddenField(default=serializers.CurrentUserDefault())
-    # seller = serializers.HiddenField(default=serializers.CreateOnlyDefault('product__user'))
-
     class Meta:
 
         model = Order
-        fields = '__all__'
+        fields = ['order_id', 'product', 'quantity','buyer','seller','total_price','status','created_at',]
         read_only_fields = [
             'order_id',
             'buyer',
             'seller',
-            'total_price'
+            'total_price',
             'status',
             'created_at',
         ]
-        extra_kwargs = {'quantity': {'min_value': 0}}
+        extra_kwargs = {'quantity': {'min_value': 0}}     
+    
+    def validate_quantity(self, value):
+
+        product_id = self.initial_data.get('product')
+
+        stock = Product.objects.get(pk=product_id).stock
+        if value > stock:
+            raise serializers.ValidationError(
+                f'Quantity must be less than available stock : {stock}'
+            )
+
+        return value
+    
+    def validate(self, attrs):
+
+        product = attrs['product']
+        user = self.context['request'].user 
+        
+        if product.user == user:
+            raise serializers.ValidationError({'product' : 'Cannot buy your own product'})
+
+        return attrs
+
+    @transaction.atomic
+    def create(self, validated_data):
+
+        product = validated_data['product']
+        validated_data['seller'] = product.user
+        validated_data.update({
+            'seller' : product.user,
+            'status' : 'success'
+        })
+
+        product.stock -= validated_data['quantity']
+        product.save()
+
+        return super().create(validated_data)
         

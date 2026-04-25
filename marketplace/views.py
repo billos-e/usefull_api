@@ -1,7 +1,7 @@
-from rest_framework import views, generics, permissions
+from rest_framework import views, generics, permissions, mixins
 
 from modules_manager.permissions import CheckModuleActive
-from .models import Product, Order
+from .models import Product
 from .serializers import (
     CreateOrderSerializer,
     CreateProductSerializer,
@@ -43,7 +43,11 @@ class RestockProduct(
 
 class CreateOrderView(BaseModuleView, generics.CreateAPIView):
 
-    queryset = Order.objects.all()
     serializer_class = CreateOrderSerializer
+
+    def perform_create(self, serializer):
+        
+        current_user = self.request.user
+        serializer.save(buyer=current_user)
 
 
