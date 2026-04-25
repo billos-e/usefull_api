@@ -18,6 +18,9 @@ class ListCreateProductView(BaseModuleView, generics.ListCreateAPIView):
 
     queryset = Product.objects.all()
 
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
     def get_serializer_class(self):
 
         if self.request.method == 'GET':

@@ -4,10 +4,6 @@ from .models import Product, Order
 
 class CreateProductSerializer(serializers.ModelSerializer):
 
-    user = serializers.HiddenField(
-        default=serializers.CurrentUserDefault()
-    )
-
     class Meta:
 
         model = Product
