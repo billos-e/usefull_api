@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'url_short',
     'wallet',
     'marketplace',
+    'time_tracker',
 
     'rest_framework',
     'rest_framework_simplejwt',

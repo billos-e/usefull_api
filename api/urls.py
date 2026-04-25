@@ -32,4 +32,7 @@ urlpatterns = [
 
     # marketplace
     path('', include('marketplace.urls')),
+
+    # time tracker
+    path('sessions/', include('time_tracker.urls')),
 ]
