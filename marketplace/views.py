@@ -28,10 +28,18 @@ class ListCreateProductView(BaseModuleView, generics.ListCreateAPIView):
         else :
             return CreateProductSerializer
 
-class RestockProduct(BaseModuleView):
+class RestockProduct(
+    BaseModuleView, mixins.UpdateModelMixin, 
+    generics.GenericAPIView
+):
 
     queryset = Product.objects.all()
     serializer_class = RestockProductSerializer
+    lookup_field = 'id'
+
+    def post(self, request, *args, **kwargs):
+
+        return self.partial_update(request, *args, **kwargs)
 
 class CreateOrderView(BaseModuleView, generics.CreateAPIView):
 
