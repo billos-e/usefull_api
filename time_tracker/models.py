@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 # Create your models here.
 
@@ -11,17 +12,10 @@ class Session(models.Model):
     end_time = models.DateTimeField(null=True)
 
     @property
-    def total_duration(self, period="d"):
+    def duration(self):
 
-        delta = self.end_time - self.start_time
+        if self.end_time:
+            return (self.end_time - self.start_time).seconds
 
-        if period == 'd':
-            return delta.days
-        
-        elif period == 'm':
-            return delta.days / 30  
-        
-        elif period == 'y':
-            return delta.days / 365 
-        else:
-            raise ValueError("Invalid periode. Use 'd', 'm' or 'y'")
+        else :
+            return (timezone.now()  - self.start_time).seconds
