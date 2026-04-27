@@ -1,26 +1,38 @@
 
-from django.urls import path
-from rest_framework.routers import SimpleRouter
+from rest_framework.routers import DefaultRouter, Route, DynamicRoute
 
-from .views import (
-    # ListSessionView,
-    # StartSessionView,
-    # StopSessionView,
-    # DeleteSessionView,
-    SessionViewSet,
-    SessionAnalyicView,
-)
+from .views import SessionViewSet
 
-router = SimpleRouter()
+class CustomRouter(DefaultRouter):
+
+    routes = [
+        Route(
+            url=r'^{prefix}{trailing_slash}$',
+            mapping={
+                'get': 'list',
+            },
+            name='{basename}-list',
+            detail=False,
+            initkwargs={'suffix': 'List'}
+        ),
+        DynamicRoute(
+            url=r'^{prefix}/{url_path}{trailing_slash}$',
+            name='{basename}-{url_name}',
+            detail=False,
+            initkwargs={}
+        ),
+        Route(
+            url=r'^{prefix}/{lookup}{trailing_slash}$',
+            mapping={
+                'delete': 'destroy'
+            },
+            name='{basename}-detail',
+            detail=True,
+            initkwargs={'suffix': 'Instance'}
+        ),
+    ]
+
+router = CustomRouter()
 router.register(r'', SessionViewSet)
 
-
-urlpatterns = [
-    # path('', ListSessionView.as_view(), name='list-session'),
-    # path('start/', StartSessionView.as_view(), name='start-session'),
-    # path('stop/', StopSessionView.as_view(), name='stop-session'),
-    # path('<int:id>/', DeleteSessionView.as_view(), name='delete-session'),
-    path('analytics/', SessionAnalyicView.as_view(), name='sessions-analytics'),
-] 
-
-urlpatterns += router.urls
+urlpatterns = router.urls

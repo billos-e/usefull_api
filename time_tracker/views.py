@@ -1,8 +1,7 @@
-from rest_framework import generics, permissions
+from rest_framework import viewsets, permissions, mixins
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from rest_framework.response import Response
-# from rest_framework.serializers import ValidationError
 from django.shortcuts import get_object_or_404
 
 from modules_manager.permissions import CheckModuleActive
@@ -21,62 +20,95 @@ class BaseModuleView:
     permission_classes = [permissions.IsAuthenticated, CheckModuleActive]
 
 
-class SessionViewSet(BaseModuleView, ModelViewSet):
+class SessionViewSet(
+    BaseModuleView, 
+    viewsets.GenericViewSet, 
+    mixins.CreateModelMixin, 
+    mixins.ListModelMixin,
+    mixins.DestroyModelMixin
+):
     
     queryset = Session.objects.all()
-    # serializer_class = SimpleSerialiser
 
     def get_stop_queryset(self):
 
         session_id = self.request.data.get('session_id')
-        
-        # if session_id:
-        print('ID =>', session_id)
 
         return get_object_or_404(
             Session.objects.all(), 
-            id=session_id
+            session_id=session_id
         )
 
-        # else:
-        #     raise ValidationError({'session_id' : 'Must fill session_id field'})
 
-
-    def list(self, request, *args, **kwargs):
+    def get_queryset(self):
         
-        self.serializer_class = ListSession
-        return super().list(request, *args, **kwargs)
+        if self.action == 'stop':
+            return self.get_stop_queryset()
+        
+        return Session.objects.all()
 
-    @action(methods=['post'])
+    def get_serializer_class(self, *args, **kwargs):
+
+        if self.action == 'start':
+            return StartSerializer
+        
+        elif self.action == 'stop':
+            return StopSerializer
+       
+        elif self.action == 'list':
+            return ListSession
+        
+        elif self.action == 'analytics':
+            return AnalyticsSerializer
+        
+
+    def perform_create(self, serializer):
+        
+        current_user = self.request.user
+        serializer.save(user=current_user)
+
+    @action(detail=False, methods=['post'])
     def start(self, request, *args, **kwargs):
 
-        self.serializer_class = StartSerializer
+        qs = Session.objects.filter(user=request.user, end_time=None)
+
+        # if user already have a runing session
+        if qs.exists():
+
+            return Response({
+                'message' : 'You still have a runing session',
+                'session_id' : qs.get().session_id
+            }, status=403)
+        
         return super().create(request, *args, **kwargs)
     
-    @action(methods=['post'])
+    @action(detail=False, methods=['post'])
     def stop(self, request, *args, **kwargs):
 
-        self.queryset = self.get_stop_queryset()
-        self.serializer_class = StopSerializer
+        session_id = self.request.data.get('session_id')
 
-        return super().partial_update(request, *args, **kwargs)
-    
-    @action()
-    def analytics(self, request, *args, **kwargs):
+        instance = get_object_or_404(
+            Session.objects.all(), 
+            session_id=session_id
+        )
 
-        instance = self.get_object()
-        serializer = AnalyticsSerializer(instance, data=request.data)
-
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        
+
         return Response(serializer.data)
-
     
-# we xill ty first with Viewset way
+    @action(detail=False, methods=['get'])
+    def analytics(self, request, *args, **kwargs):
 
-# class SessionAnalyicView(BaseModuleView, generics.GenericAPIView):
+        sessions = self.get_queryset()
+        period = request.GET.get('period')
+        total_duration_seconds = sum(session.duration for session in sessions)
 
-#     queryset = Session.objects.all()
-#     serializer_class = AnalyticsSerializer
+        serializer = self.get_serializer(sessions, data={
+            'period' : period,
+            'total_duration' : total_duration_seconds
+        })
+
+        return Response(serializer.retrieve_analyticals())
 
