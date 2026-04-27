@@ -69,7 +69,7 @@ def validate_period(value:str):
 
     if not value in ['day', 'month', 'year']:
         raise serializers.ValidationError(
-            'Period must be either : "day", "month" or "year"'
+            "Period must be either : 'day', 'month' or 'year'"
         )
 
 class AnalyticsSerializer(serializers.Serializer):
