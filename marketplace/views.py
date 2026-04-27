@@ -1,6 +1,6 @@
-from rest_framework import views, generics, permissions, mixins
+from rest_framework import generics, mixins
 
-from modules_manager.permissions import CheckModuleActive
+from modules_manager.mixins import BaseModuleMixin as DefaultMixin
 from .models import Product
 from .serializers import (
     CreateOrderSerializer,
@@ -9,10 +9,9 @@ from .serializers import (
     RestockProductSerializer
 )
 
-class BaseModuleView(views.APIView):
+class BaseModuleView(DefaultMixin):
     
     module_id = 3
-    permission_classes = [permissions.IsAuthenticated, CheckModuleActive]
 
 class ListCreateProductView(BaseModuleView, generics.ListCreateAPIView):
 

@@ -1,6 +1,6 @@
-from rest_framework import views, permissions, generics
+from rest_framework import views, generics
 
-from modules_manager.permissions import CheckModuleActive
+from modules_manager.mixins import BaseModuleMixin as DefaultMixin
 from .serializers import (
     HistorySerializer,
     TopupSerializer,
@@ -8,13 +8,12 @@ from .serializers import (
 )
 from .models import Transaction
 
-class BaseModuleView(views.APIView):
+class BaseModuleView(DefaultMixin):
     
     module_id = 2
     queryset = Transaction.objects.all()
-    permission_classes = [permissions.IsAuthenticated, CheckModuleActive]
 
-class GetBalanceView(BaseModuleView):
+class GetBalanceView(BaseModuleView, views.APIView):
 
     def get(self, request, *args, **kwargs):
 

@@ -1,15 +1,14 @@
-from modules_manager.permissions import CheckModuleActive
 from .serializers import ShortenUrlSerializer, LinkSerializer
+from modules_manager.mixins import BaseModuleMixin as DefaultMixin
 from .models import Link
 
 from django.shortcuts import redirect
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import AllowAny
 from rest_framework import views, generics
 
-class BaseModuleView(views.APIView):
+class BaseModuleView(DefaultMixin, views.APIView):
     
     module_id = 1
-    permission_classes = [IsAuthenticated, CheckModuleActive]
 
 class ShortenUrlView(BaseModuleView):
 

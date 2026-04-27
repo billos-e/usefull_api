@@ -1,12 +1,11 @@
-from rest_framework import permissions
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 
-from modules_manager.permissions import CheckModuleActive
 from .models import Session
 from .permissions import OwnerPermission
+from modules_manager.mixins import BaseModuleMixin as DefaultMixin
 from .serializers import (
     StartSerializer,
     StopSerializer,
@@ -15,11 +14,9 @@ from .serializers import (
 
 )
 
-class BaseModuleView:
+class BaseModuleView(DefaultMixin):
     
     module_id = 4
-    permission_classes = [permissions.IsAuthenticated, CheckModuleActive]
-
 
 class SessionViewSet(
     BaseModuleView, 
@@ -31,7 +28,7 @@ class SessionViewSet(
     def get_permissions(self):
 
         if self.action in ('stop', 'destroy'):
-            self.permission_classes = [OwnerPermission, permissions.IsAuthenticated, CheckModuleActive]
+            self.permission_classes.append(OwnerPermission) 
 
         return [permission() for permission in self.permission_classes]
 
