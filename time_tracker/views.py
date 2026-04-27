@@ -1,4 +1,4 @@
-from rest_framework import viewsets, permissions, mixins
+from rest_framework import permissions
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404
 
 from modules_manager.permissions import CheckModuleActive
 from .models import Session
+from .permissions import OwnerPermission
 from .serializers import (
     StartSerializer,
     StopSerializer,
@@ -22,23 +23,17 @@ class BaseModuleView:
 
 class SessionViewSet(
     BaseModuleView, 
-    viewsets.GenericViewSet, 
-    mixins.CreateModelMixin, 
-    mixins.ListModelMixin,
-    mixins.DestroyModelMixin
+    ModelViewSet
 ):
     
     queryset = Session.objects.all()
 
-    def get_stop_queryset(self):
+    def get_permissions(self):
 
-        session_id = self.request.data.get('session_id')
+        if self.action in ('stop', 'destroy'):
+            self.permission_classes = [OwnerPermission, permissions.IsAuthenticated, CheckModuleActive]
 
-        return get_object_or_404(
-            Session.objects.all(), 
-            session_id=session_id
-        )
-
+        return [permission() for permission in self.permission_classes]
 
     def get_queryset(self):
         
@@ -91,6 +86,8 @@ class SessionViewSet(
             Session.objects.all(), 
             session_id=session_id
         )
+
+        self.check_object_permissions(self.request, instance)
 
         serializer = self.get_serializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
