@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 
 from .models import Session
-from .permissions import OwnerPermission
+from api.permissions import OwnerPermission
 from modules_manager.mixins import BaseModuleMixin as DefaultMixin
 from .serializers import (
     StartSerializer,
