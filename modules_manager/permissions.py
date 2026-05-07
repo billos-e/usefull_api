@@ -1,4 +1,5 @@
 from rest_framework import permissions
+from rest_framework.exceptions import APIException
 
 class CheckModuleActive(permissions.BasePermission):
 
@@ -12,12 +13,10 @@ class CheckModuleActive(permissions.BasePermission):
         user = request.user
 
         if not view.module_id:
-            self.message = "Module id is not set in the view"
+            print("ERROR : 'module_id' attribute not set in the view class")
 
-            return False
+            raise APIException(detail = "Module id is not set in the view")
         
         qs = user.user_modules.filter(module__id=view.module_id)
         return qs.exists() and qs.first().active
-    
-
 
