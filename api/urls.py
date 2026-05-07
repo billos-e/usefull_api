@@ -35,4 +35,7 @@ urlpatterns = [
 
     # time tracker
     path('sessions/', include('time_tracker.urls')),
+
+    # investment tracker
+    path('', include('investments.urls')),
 ]
