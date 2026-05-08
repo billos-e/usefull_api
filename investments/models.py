@@ -15,6 +15,8 @@ class UserAsset(models.Model):
     quantity = models.FloatField()
     buy_price = models.FloatField()
 
+    class Meta:
+        unique_together = ('user', 'asset')
 
 class Transaction(models.Model):
 
